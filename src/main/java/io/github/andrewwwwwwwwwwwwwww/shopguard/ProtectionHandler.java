@@ -6,10 +6,10 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -105,7 +105,9 @@ public final class ProtectionHandler {
     }
 
     public static boolean isOp(ServerPlayer sp) {
-        return Commands.LEVEL_GAMEMASTERS.check(sp.permissions());
+        var server = sp.level().getServer();
+        return server != null && server.getPlayerList().isOp(
+                new NameAndId(sp.getUUID(), sp.getName().getString()));
     }
 
     private static boolean mayBuild(ServerPlayer sp, Claim claim) {

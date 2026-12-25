@@ -13,12 +13,14 @@ import io.github.andrewwwwwwwwwwwwwww.shopguard.faction.PlayerFactions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 
 import java.util.Collection;
 import java.util.List;
@@ -42,7 +44,8 @@ public final class ShopGuardCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var zone = Commands.literal("zone")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(source -> source.getEntity() instanceof ServerPlayer player
+                        && ProtectionHandler.isOp(player))
                 .then(Commands.literal("add")
                         .then(Commands.argument("corner1", BlockPosArgument.blockPos())
                                 .then(Commands.argument("corner2", BlockPosArgument.blockPos())
@@ -52,8 +55,9 @@ public final class ShopGuardCommands {
                 .then(Commands.literal("list").executes(ctx -> zoneList(ctx.getSource())))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("id", LongArgumentType.longArg())
-                                .suggests((c, bld) -> SharedSuggestionProvider.suggest(
-                                        ShopGuard.STORE.zones().stream().map(z -> String.valueOf(z.id)), bld))
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) ->
+                                        SuggestionContext.suggest(
+                                                ShopGuard.STORE.zones().stream().map(z -> String.valueOf(z.id)), builder)))
                                 .executes(ctx -> zoneRemove(ctx.getSource(), LongArgumentType.getLong(ctx, "id")))));
 
         dispatcher.register(Commands.literal("claim")

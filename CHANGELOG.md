@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 — Minecraft 26.4.1 compatibility
+
+- Ported ShopGuard to Minecraft 26.4.1 with Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1.
+- Updated the optional EconomyCraft compile/test dependency and minimum recommended runtime version to 1.13.0, targeting the `v1.13.0` release asset `economycraft-fabric-1.13.0_26.4.1.jar`.
+- No claim, protection, or pricing behavior changes.
+
+
 ## 0.12.0 — Piston and faction claim rules
 
 A piston pushing into a block it pops rather than moves (`PushReaction.POPPED` — sugar cane, bamboo,

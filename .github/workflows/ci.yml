@@ -75,7 +75,7 @@ jobs:
             exit 1
           }
           (cd libs && sha256sum -c -- *.sha256)
-          EC_JAR=$(ls libs/economycraft-fabric-*_26.3.jar | head -1)
+          EC_JAR=$(ls libs/economycraft-fabric-*_26.4.1.jar | head -1)
           sed -i "s|^economycraft_jar=.*|economycraft_jar=${EC_JAR}|" gradle.properties
           grep '^economycraft_jar' gradle.properties
 
@@ -133,7 +133,7 @@ jobs:
             exit 1
           }
           (cd libs && sha256sum -c -- *.sha256)
-          EC_JAR=$(ls libs/economycraft-fabric-*_26.3.jar | head -1)
+          EC_JAR=$(ls libs/economycraft-fabric-*_26.4.1.jar | head -1)
           sed -i "s|^economycraft_jar=.*|economycraft_jar=${EC_JAR}|" gradle.properties
 
       # Tag-push: the tag already exists and must carry the gradle.properties version.

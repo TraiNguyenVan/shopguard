@@ -1,7 +1,7 @@
 package io.github.andrewwwwwwwwwwwwwww.shopguard.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.LongArgumentType;
+import net.minecraft.commands.arguments.LongArgument;
 import io.github.andrewwwwwwwwwwwwwww.shopguard.ClaimVisualizer;
 import io.github.andrewwwwwwwwwwwwwww.shopguard.Config;
 import io.github.andrewwwwwwwwwwwwwww.shopguard.ProtectionHandler;
@@ -13,6 +13,8 @@ import io.github.andrewwwwwwwwwwwwwww.shopguard.faction.PlayerFactions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
@@ -44,8 +46,11 @@ public final class ShopGuardCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var zone = Commands.literal("zone")
-                .requires(source -> source.getEntity() instanceof ServerPlayer player
-                        && ProtectionHandler.isOp(player))
+                .requires(PermissionPredicates.custom(context -> {
+                    CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+                    return source != null && source.getEntity() instanceof ServerPlayer player
+                            && ProtectionHandler.isOp(player);
+                }, false))
                 .then(Commands.literal("add")
                         .then(Commands.argument("corner1", BlockPosArgument.blockPos())
                                 .then(Commands.argument("corner2", BlockPosArgument.blockPos())
@@ -54,11 +59,11 @@ public final class ShopGuardCommands {
                                                 BlockPosArgument.getBlockPos(ctx, "corner2"))))))
                 .then(Commands.literal("list").executes(ctx -> zoneList(ctx.getSource())))
                 .then(Commands.literal("remove")
-                        .then(Commands.argument("id", LongArgumentType.longArg())
+                        .then(Commands.argument("id", LongArgument.longArg())
                                 .suggests(SuggestionProviders.serverOnly((server, context, builder) ->
                                         SuggestionContext.suggest(
                                                 ShopGuard.STORE.zones().stream().map(z -> String.valueOf(z.id)), builder)))
-                                .executes(ctx -> zoneRemove(ctx.getSource(), LongArgumentType.getLong(ctx, "id")))));
+                                .executes(ctx -> zoneRemove(ctx.getSource(), LongArgument.getLong(ctx, "id")))));
 
         dispatcher.register(Commands.literal("claim")
                 .executes(ctx -> info(ctx.getSource()))
